@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UW College Life Wheel | Persistence Themes Self-Assessment</title>
+<style>
+  :root{
+    --brown-900:#241711;
+    --brown-800:#3a2518;
+    --brown-700:#4e3220;
+    --gold-500:#c8972a;
+    --gold-400:#e0b24d;
+    --gold-300:#f0cf7f;
+    --cream:#faf4e6;
+    --paper:#fffdf8;
+    --ink:#2a1d14;
+    --line:#d8c7a1;
+    --red:#c0392b;
+    --orange:#e07b1a;
+    --yellow:#e3b327;
+    --green:#4f8a3f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: radial-gradient(circle at top, #f5ead0 0%, var(--cream) 55%, #ecdcb3 100%);
+    color:var(--ink);
+    padding:0 0 60px;
+  }
+  header{
+    background: linear-gradient(135deg, var(--brown-900), var(--brown-700) 60%, var(--brown-800));
+    color: var(--gold-300);
+    padding: 36px 24px 28px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+    border-bottom:6px solid var(--gold-500);
+  }
+  header::before{
+    content:"";
+    position:absolute; inset:0;
+    background:
+      repeating-linear-gradient(135deg, rgba(224,178,77,0.05) 0 2px, transparent 2px 24px);
+    pointer-events:none;
+  }
+  header h1{
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    letter-spacing: 1px;
+    margin: 0 0 8px;
+    text-transform: uppercase;
+  }
+  header p{
+    max-width: 720px;
+    margin: 0 auto;
+    color: var(--gold-300);
+    opacity:0.92;
+    font-size:0.98rem;
+    line-height:1.5;
+  }
+  .badge{
+    display:inline-block;
+    margin-top:14px;
+    padding:5px 16px;
+    border:1px solid var(--gold-500);
+    border-radius:999px;
+    font-size:0.72rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--gold-400);
+  }
+
+  main{
+    max-width: 1100px;
+    margin: -10px auto 0;
+    padding: 0 20px;
+  }
+
+  .panel{
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(36,23,17,0.12);
+    margin-top: 28px;
+    overflow:hidden;
+  }
+
+  .instructions{
+    padding: 20px 26px;
+    font-size:0.95rem;
+    line-height:1.6;
+    border-left: 6px solid var(--gold-500);
+  }
+  .instructions strong{color:var(--brown-800);}
+
+  .wheel-section{
+    display:flex;
+    flex-wrap:wrap;
+    gap: 28px;
+    padding: 26px;
+    align-items:flex-start;
+    justify-content:center;
+  }
+
+  .wheel-wrap{
+    flex: 0 0 auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+  }
+
+  #wheelSvg{
+    max-width: 440px;
+    width: 100%;
+    height:auto;
+  }
+
+  .legend{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    justify-content:center;
+    font-size:0.78rem;
+  }
+  .legend span{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .swatch{
+    width:12px;height:12px;border-radius:3px;display:inline-block;
+  }
+
+  .avg-display{
+    text-align:center;
+    font-size:0.85rem;
+    color:var(--brown-700);
+  }
+  .avg-display b{
+    font-size:1.1rem;
+    color:var(--brown-900);
+  }
+
+  .sliders{
+    flex: 1 1 380px;
+    display:grid;
+    gap: 14px;
+  }
+
+  .slider-row{
+    background: var(--cream);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding: 10px 14px 12px;
+  }
+  .slider-row .top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:4px;
+  }
+  .slider-row .theme-name{
+    font-weight:600;
+    font-size:0.88rem;
+    color:var(--brown-900);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .dot{width:10px;height:10px;border-radius:50%;flex:none;}
+  .slider-row .theme-tag{
+    font-size:0.72rem;
+    font-style:italic;
+    color:#7a6a52;
+  }
+  .slider-row .value{
+    font-weight:700;
+    font-size:0.95rem;
+    min-width: 28px;
+    text-align:right;
+  }
+  input[type=range]{
+    width:100%;
+    accent-color: var(--gold-500);
+    height:6px;
+  }
+
+  .accordion{
+    padding: 10px 26px 26px;
+  }
+  .accordion h2{
+    font-family: Georgia, serif;
+    color: var(--brown-900);
+    font-size:1.2rem;
+    border-bottom:2px solid var(--gold-400);
+    padding-bottom:8px;
+    margin-top:0;
+  }
+  .theme-card{
+    border:1px solid var(--line);
+    border-radius:10px;
+    margin-bottom:10px;
+    overflow:hidden;
+    background: var(--paper);
+  }
+  .theme-card summary{
+    cursor:pointer;
+    list-style:none;
+    padding:12px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-weight:600;
+    color:var(--brown-900);
+    background: linear-gradient(to right, var(--cream), #fff);
+  }
+  .theme-card summary::-webkit-details-marker{display:none;}
+  .theme-card summary::after{
+    content:"+";
+    font-size:1.3rem;
+    color:var(--gold-500);
+    transition: transform .2s;
+  }
+  .theme-card[open] summary::after{
+    content:"–";
+  }
+  .theme-card .body{
+    padding: 4px 18px 16px;
+    font-size:0.9rem;
+    line-height:1.6;
+  }
+  .theme-card .body ul{margin:6px 0; padding-left:20px;}
+  .theme-card .tagline{
+    font-style:italic;
+    color: var(--brown-700);
+    margin-bottom:6px;
+  }
+
+  .facilitation{
+    background: var(--brown-900);
+    color: var(--gold-300);
+    padding: 26px;
+    border-radius:16px;
+    margin-top:28px;
+  }
+  .facilitation h2{
+    font-family: Georgia, serif;
+    color: var(--gold-400);
+    margin-top:0;
+  }
+  .steps{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin-top:14px;
+  }
+  .step{
+    background: rgba(255,255,255,0.05);
+    border:1px solid rgba(224,178,77,0.3);
+    border-radius:10px;
+    padding:14px;
+  }
+  .step .num{
+    display:inline-block;
+    width:24px;height:24px;
+    line-height:24px;
+    text-align:center;
+    background:var(--gold-500);
+    color:var(--brown-900);
+    border-radius:50%;
+    font-weight:700;
+    margin-bottom:8px;
+    font-size:0.85rem;
+  }
+  .step h3{
+    margin:0 0 6px;
+    font-size:0.95rem;
+    color:var(--gold-300);
+  }
+  .step p{
+    margin:0;
+    font-size:0.82rem;
+    line-height:1.5;
+    color: #f0e3c0;
+  }
+
+  .print-btn{
+    display:block;
+    margin: 30px auto 0;
+    padding: 12px 28px;
+    background: var(--gold-500);
+    color: var(--brown-900);
+    border:none;
+    border-radius: 30px;
+    font-weight:700;
+    letter-spacing:0.5px;
+    cursor:pointer;
+    font-size:0.9rem;
+    box-shadow: 0 6px 16px rgba(200,151,42,0.4);
+  }
+  .print-btn:hover{background: var(--gold-400);}
+
+  footer{
+    text-align:center;
+    font-size:0.75rem;
+    color:#8a7656;
+    margin-top: 30px;
+  }
+
+  @media print{
+    body{background:#fff;}
+    header{background:#fff !important; color:#000 !important; border-bottom:2px solid #000;}
+    header p, .badge{color:#333 !important; border-color:#333;}
+    .print-btn{display:none;}
+    .facilitation{background:#fff; color:#000; border:1px solid #000;}
+    .facilitation h2, .step h3{color:#000 !important;}
+    .step p{color:#222 !important;}
+    .step{border-color:#999;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">UW Academic Life Coaching</div>
+  <h1>College Life Wheel</h1>
+  <p>A self-assessment tool for exploring the <strong>8 Persistence Themes</strong>. Move each slider to reflect how things feel right now — then look at the wheel together and talk about what you notice.</p>
+</header>
+
+<main>
+
+  <section class="panel">
+    <div class="instructions">
+      <strong>How to use this:</strong> For each theme, rate where things feel right now on a scale of 1 (needs attention) to 10 (thriving). As you adjust the sliders, the wheel below updates live — color-coded from red (needs attention) to green (thriving). There are no wrong answers; this is simply a starting point for conversation.
+    </div>
+
+    <div class="wheel-section">
+      <div class="wheel-wrap">
+        <svg id="wheelSvg" viewBox="0 0 440 440"></svg>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--red)"></i>1–4 Needs Attention</span>
+          <span><i class="swatch" style="background:var(--orange)"></i>5–6 Managing</span>
+          <span><i class="swatch" style="background:var(--yellow)"></i>7–8 Stable</span>
+          <span><i class="swatch" style="background:var(--green)"></i>9–10 Thriving</span>
+        </div>
+        <div class="avg-display">Average score: <b id="avgScore">—</b> &nbsp;|&nbsp; Lowest area: <b id="lowTheme">—</b></div>
+      </div>
+
+      <div class="sliders" id="sliderContainer"></div>
+    </div>
+  </section>
+
+  <section class="panel accordion">
+    <h2>Explore Each Theme</h2>
+    <div id="themeCards"></div>
+  </section>
+
+  <div class="facilitation">
+    <h2>6-Step Facilitation Guide</h2>
+    <div class="steps">
+      <div class="step"><span class="num">1</span><h3>Explore What You Notice</h3><p>"What stands out when you look at your wheel?" / "What surprises you?"</p></div>
+      <div class="step"><span class="num">2</span><h3>Identify Strengths</h3><p>"Which area is strongest for you right now? What's helping you thrive there?"</p></div>
+      <div class="step"><span class="num">3</span><h3>Identify Challenges</h3><p>"Which area feels hardest? What's making it so challenging?"</p></div>
+      <div class="step"><span class="num">4</span><h3>Prioritize</h3><p>"If you could improve one area, which would make the biggest difference?"</p></div>
+      <div class="step"><span class="num">5</span><h3>Connect to Goals</h3><p>"What would you like to be different in that area? What would it look like to move from a 3 to a 5?"</p></div>
+      <div class="step"><span class="num">6</span><h3>Identify Next Steps</h3><p>"What's one small step you could take this week? What support would help?"</p></div>
+    </div>
+  </div>
+
+  <button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+
+  <footer>UW Academic Life Coaching &mdash; Persistence Themes Life Wheel &middot; For use in coaching sessions</footer>
+</main>
+
+<script>
+const themes = [
+  {
+    name: "Identity & Inclusion",
+    tag: "“I belong here and have my people”",
+    questions: [
+      "Do you feel like you fit in on campus?",
+      "Have you found your community?",
+      "Do you feel connected to people who share your interests or identity?"
+    ]
+  },
+  {
+    name: "Study Systems",
+    tag: "“I know how to learn effectively”",
+    questions: [
+      "Do you know how to study for college-level courses?",
+      "Do you have effective learning strategies?",
+      "Are you using resources like tutoring or study groups?"
+    ]
+  },
+  {
+    name: "Financial Confidence",
+    tag: "“I can afford college”",
+    questions: [
+      "Are you comfortable with your finances?",
+      "Can you pay for tuition, housing, and basic needs?",
+      "Is money stress affecting your ability to focus on school?"
+    ]
+  },
+  {
+    name: "Competing Responsibilities",
+    tag: "“I can manage my time and commitments”",
+    questions: [
+      "Can you balance school, work, family, and other responsibilities?",
+      "Do you have enough time for everything you need to do?",
+      "Are you able to prioritize what matters most?"
+    ]
+  },
+  {
+    name: "Major to Career Design",
+    tag: "“I know why I'm here and where I'm going”",
+    questions: [
+      "Are you clear about your major and career goals?",
+      "Do you see the connection between college and your future?",
+      "Do you feel motivated by your academic path?"
+    ]
+  },
+  {
+    name: "Health & Resiliency",
+    tag: "“I can cope with stress and challenges”",
+    questions: [
+      "Are you managing stress in healthy ways?",
+      "Do you feel physically and mentally healthy?",
+      "Can you bounce back when things get hard?"
+    ]
+  },
+  {
+    name: "Support Networks",
+    tag: "“I have people who support me”",
+    questions: [
+      "Do you have family, friends, or mentors who support you?",
+      "Do you have people you can talk to when things are hard?",
+      "Do you feel like you're doing this alone, or do you have a team?"
+    ]
+  },
+  {
+    name: "Motivation & Achievement",
+    tag: "“I believe I can succeed”",
+    questions: [
+      "Do you believe you can pass your classes and stay in college?",
+      "Are you motivated to keep going?",
+      "Do you feel hopeful about your future?"
+    ]
+  }
+];
+
+const values = new Array(themes.length).fill(5);
+
+function colorFor(v){
+  if(v <= 4) return getCss('--red');
+  if(v <= 6) return getCss('--orange');
+  if(v <= 8) return getCss('--yellow');
+  return getCss('--green');
+}
+function getCss(name){
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+// Build sliders
+const sliderContainer = document.getElementById('sliderContainer');
+themes.forEach((t, i) => {
+  const row = document.createElement('div');
+  row.className = 'slider-row';
+  row.innerHTML = `
+    <div class="top">
+      <span class="theme-name"><span class="dot" id="dot${i}"></span>${t.name}</span>
+      <span class="value" id="val${i}">5</span>
+    </div>
+    <div class="theme-tag">${t.tag}</div>
+    <input type="range" min="1" max="10" value="5" id="slider${i}">
+  `;
+  sliderContainer.appendChild(row);
+});
+
+themes.forEach((t,i) => {
+  document.getElementById(`slider${i}`).addEventListener('input', (e) => {
+    values[i] = parseInt(e.target.value);
+    document.getElementById(`val${i}`).textContent = values[i];
+    updateDots();
+    drawWheel();
+    updateSummary();
+  });
+});
+
+function updateDots(){
+  themes.forEach((t,i) => {
+    document.getElementById(`dot${i}`).style.background = colorFor(values[i]);
+  });
+}
+
+function updateSummary(){
+  const avg = (values.reduce((a,b)=>a+b,0)/values.length).toFixed(1);
+  document.getElementById('avgScore').textContent = avg;
+  let minIdx = 0;
+  values.forEach((v,i)=>{ if(v < values[minIdx]) minIdx = i; });
+  document.getElementById('lowTheme').textContent = themes[minIdx].name;
+}
+
+// Draw radar wheel via SVG
+const svg = document.getElementById('wheelSvg');
+const CX = 220, CY = 220, R = 170;
+
+function polarPoint(cx, cy, r, angleDeg){
+  const rad = (angleDeg - 90) * Math.PI / 180;
+  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+}
+
+function drawWheel(){
+  svg.innerHTML = '';
+  const n = themes.length;
+  const angleStep = 360 / n;
+
+  // background rings
+  for(let ring = 2; ring <= 10; ring += 2){
+    const r = (ring/10) * R;
+    let pts = [];
+    for(let i=0;i<n;i++){
+      const [x,y] = polarPoint(CX,CY,r, i*angleStep);
+      pts.push(`${x},${y}`);
+    }
+    const poly = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+    poly.setAttribute('points', pts.join(' '));
+    poly.setAttribute('fill','none');
+    poly.setAttribute('stroke', ring===10 ? '#c8972a' : '#d8c7a1');
+    poly.setAttribute('stroke-width', ring===10 ? 1.5 : 1);
+    svg.appendChild(poly);
+  }
+
+  // spokes + labels
+  for(let i=0;i<n;i++){
+    const [x,y] = polarPoint(CX,CY,R, i*angleStep);
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',CX); line.setAttribute('y1',CY);
+    line.setAttribute('x2',x); line.setAttribute('y2',y);
+    line.setAttribute('stroke','#d8c7a1');
+    line.setAttribute('stroke-width',1);
+    svg.appendChild(line);
+
+    const [lx, ly] = polarPoint(CX,CY,R+28, i*angleStep);
+    const text = document.createElementNS('http://www.w3.org/2000/svg','text');
+    text.setAttribute('x', lx);
+    text.setAttribute('y', ly);
+    text.setAttribute('text-anchor','middle');
+    text.setAttribute('dominant-baseline','middle');
+    text.setAttribute('font-size','9.5');
+    text.setAttribute('font-weight','600');
+    text.setAttribute('fill','#3a2518');
+    const words = themes[i].name.split(' ');
+    // wrap into two lines roughly
+    const mid = Math.ceil(words.length/2);
+    const line1 = words.slice(0,mid).join(' ');
+    const line2 = words.slice(mid).join(' ');
+    const tspan1 = document.createElementNS('http://www.w3.org/2000/svg','tspan');
+    tspan1.setAttribute('x', lx); tspan1.setAttribute('dy', '-5');
+    tspan1.textContent = line1;
+    const tspan2 = document.createElementNS('http://www.w3.org/2000/svg','tspan');
+    tspan2.setAttribute('x', lx); tspan2.setAttribute('dy', '11');
+    tspan2.textContent = line2;
+    text.appendChild(tspan1);
+    text.appendChild(tspan2);
+    svg.appendChild(text);
+  }
+
+  // data polygon
+  let dataPts = [];
+  for(let i=0;i<n;i++){
+    const r = (values[i]/10) * R;
+    const [x,y] = polarPoint(CX,CY,r, i*angleStep);
+    dataPts.push([x,y]);
+  }
+  const dataPoly = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  dataPoly.setAttribute('points', dataPts.map(p=>p.join(',')).join(' '));
+  dataPoly.setAttribute('fill','rgba(200,151,42,0.25)');
+  dataPoly.setAttribute('stroke','#c8972a');
+  dataPoly.setAttribute('stroke-width',2);
+  svg.appendChild(dataPoly);
+
+  // data points colored by value
+  dataPts.forEach((p,i) => {
+    const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circle.setAttribute('cx', p[0]);
+    circle.setAttribute('cy', p[1]);
+    circle.setAttribute('r', 6);
+    circle.setAttribute('fill', colorFor(values[i]));
+    circle.setAttribute('stroke', '#fffdf8');
+    circle.setAttribute('stroke-width', 1.5);
+    svg.appendChild(circle);
+  });
+
+  // center label
+  const centerText = document.createElementNS('http://www.w3.org/2000/svg','text');
+  centerText.setAttribute('x', CX);
+  centerText.setAttribute('y', CY+4);
+  centerText.setAttribute('text-anchor','middle');
+  centerText.setAttribute('font-size','10');
+  centerText.setAttribute('fill','#8a7656');
+  centerText.textContent = '';
+  svg.appendChild(centerText);
+}
+
+// Build accordion cards
+const themeCards = document.getElementById('themeCards');
+themes.forEach(t => {
+  const details = document.createElement('details');
+  details.className = 'theme-card';
+  details.innerHTML = `
+    <summary>${t.name}</summary>
+    <div class="body">
+      <div class="tagline">${t.tag}</div>
+      <ul>${t.questions.map(q => `<li>${q}</li>`).join('')}</ul>
+    </div>
+  `;
+  themeCards.appendChild(details);
+});
+
+updateDots();
+drawWheel();
+updateSummary();
+</script>
+
+</body>
+</html>
